@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>重複組合：球與隔板的直觀說明</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f8f7f2;
+    --surface: #ffffff;
+    --border: rgba(0,0,0,0.1);
+    --border-mid: rgba(0,0,0,0.18);
+    --text: #1a1a18;
+    --text-muted: #6b6a63;
+    --ball-bg: #faeeda;
+    --ball-border: #ef9f27;
+    --ball-text: #7a5010;
+    --bar-bg: #eeedfe;
+    --bar-border: #7f77dd;
+    --bar-text: #3c3489;
+    --accent: #ef9f27;
+    --purple: #7f77dd;
+    --radius: 10px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.07);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #18181a;
+      --surface: #232326;
+      --border: rgba(255,255,255,0.09);
+      --border-mid: rgba(255,255,255,0.16);
+      --text: #e8e6de;
+      --text-muted: #9c9a8e;
+      --ball-bg: #2e2510;
+      --ball-border: #ba7517;
+      --ball-text: #f9cb42;
+      --bar-bg: #1e1c3a;
+      --bar-border: #534ab7;
+      --bar-text: #afa9ec;
+    }
+  }
+
+  body {
+    font-family: 'Noto Sans TC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .page-wrap {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+
+  header h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.4rem;
+  }
+
+  header p {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem 1.75rem;
+    box-shadow: var(--shadow);
+    margin-bottom: 1.25rem;
+  }
+
+  /* Sliders */
+  .controls {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .control-group {
+    flex: 1;
+    min-width: 160px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+
+  .control-group label { white-space: nowrap; }
+
+  .control-group input[type=range] {
+    flex: 1;
+    height: 4px;
+    border-radius: 2px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .control-group .val {
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--text);
+    min-width: 18px;
+    text-align: right;
+  }
+
+  /* Step panel */
+  .step-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .step-tag {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 99px;
+    background: var(--bar-bg);
+    color: var(--bar-text);
+    border: 1px solid var(--bar-border);
+  }
+
+  .step-dots {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--border-mid);
+    transition: background 0.2s, transform 0.2s;
+  }
+
+  .dot.active {
+    background: var(--purple);
+    transform: scale(1.3);
+  }
+
+  .step-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+  }
+
+  .step-desc {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    line-height: 1.75;
+    margin-bottom: 1rem;
+  }
+
+  .step-desc .hl { color: var(--accent); font-weight: 700; }
+  .step-desc .hl2 { color: var(--purple); font-weight: 700; }
+  .step-desc strong { color: var(--text); }
+
+  .step-body {
+    min-height: 180px;
+  }
+
+  /* Nav buttons */
+  .step-nav {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 1.25rem;
+  }
+
+  .btn {
+    padding: 7px 20px;
+    border-radius: 8px;
+    border: 1px solid var(--border-mid);
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+  }
+
+  .btn:hover { background: var(--bg); }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.35; cursor: default; }
+
+  .btn-primary {
+    background: var(--purple);
+    color: #fff;
+    border-color: var(--purple);
+  }
+
+  .btn-primary:hover { background: #534ab7; }
+
+  /* Box visual */
+  .boxes-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin: 1rem 0;
+  }
+
+  .box-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .box-rect {
+    min-width: 58px;
+    min-height: 56px;
+    border: 2px solid var(--border-mid);
+    border-radius: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 8px;
+    background: var(--surface);
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .box-rect.filled {
+    border-color: var(--ball-border);
+    background: var(--ball-bg);
+  }
+
+  .box-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .ball-dot {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--ball-border);
+    flex-shrink: 0;
+  }
+
+  .empty-label {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+  }
+
+  /* Sequence row */
+  .seq-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    margin: 1rem 0;
+  }
+
+  .tok {
+    width: 42px; height: 42px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  .tok.ball {
+    background: var(--ball-bg);
+    border: 2px solid var(--ball-border);
+    color: var(--ball-text);
+  }
+
+  .tok.bar {
+    background: var(--bar-bg);
+    border: 2px solid var(--bar-border);
+    color: var(--bar-text);
+    font-size: 1.4rem;
+  }
+
+  .tok-sep {
+    font-size: 1.2rem;
+    color: var(--text-muted);
+    margin: 0 2px;
+  }
+
+  /* Explainer box */
+  .info-box {
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    line-height: 1.75;
+    border: 1px solid var(--border);
+  }
+
+  /* Combo grid */
+  .combo-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-height: 160px;
+    overflow-y: auto;
+    padding: 4px 0;
+  }
+
+  .combo-item {
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--bg);
+    border: 1px solid var(--border-mid);
+    cursor: pointer;
+    transition: background 0.15s;
+    color: var(--text);
+  }
+
+  .combo-item:hover { background: var(--ball-bg); border-color: var(--ball-border); }
+  .combo-item.active { background: var(--ball-bg); border-color: var(--ball-border); font-weight: 700; }
+
+  /* Formula */
+  .formula-box {
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    text-align: center;
+    border: 1px solid var(--border);
+    margin: 1rem 0;
+  }
+
+  .formula-caption {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    letter-spacing: 0.04em;
+  }
+
+  .formula-main {
+    font-size: 1.35rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+
+  .formula-main .hn { color: var(--purple); font-weight: 700; }
+  .formula-main .hr { color: var(--accent); font-weight: 700; }
+  .formula-main .result { font-size: 1.8rem; color: var(--text); }
+
+  .formula-sub {
+    margin-top: 8px;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    margin-top: 10px;
+  }
+
+  .badge {
+    font-size: 0.78rem;
+    padding: 3px 10px;
+    border-radius: 99px;
+    border: 1px solid var(--border-mid);
+    background: var(--bg);
+    color: var(--text-muted);
+  }
+
+  .badge.ball { background: var(--ball-bg); color: var(--ball-text); border-color: var(--ball-border); }
+  .badge.bar  { background: var(--bar-bg);  color: var(--bar-text);  border-color: var(--bar-border); }
+
+  /* Step 2 concept */
+  .concept-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 1rem 0;
+  }
+
+  .concept-group {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  footer {
+    text-align: center;
+    margin-top: 2rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <header>
+    <h1>重複組合 — 球與隔板</h1>
+    <p>把 r 個相同球放入 n 個不同盒子的計數問題<br>一步步看懂 C(n+r−1, r) 的由來</p>
+  </header>
+
+  <!-- Controls -->
+  <div class="card">
+    <div class="controls">
+      <div class="control-group">
+        <label>球數 <strong>r</strong></label>
+        <input type="range" id="r-slider" min="1" max="6" value="3" oninput="updateParams()">
+        <span class="val" id="r-val">3</span>
+      </div>
+      <div class="control-group">
+        <label>盒子數 <strong>n</strong></label>
+        <input type="range" id="n-slider" min="2" max="5" value="3" oninput="updateParams()">
+        <span class="val" id="n-val">3</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step card -->
+  <div class="card">
+    <div class="step-header">
+      <span class="step-tag" id="step-tag">第 1 步，共 4 步</span>
+      <div class="step-dots" id="dots"></div>
+    </div>
+    <div id="step-title" class="step-title"></div>
+    <div id="step-desc" class="step-desc"></div>
+    <div id="step-body" class="step-body"></div>
+    <div class="step-nav">
+      <button class="btn" id="prev-btn" onclick="prevStep()" disabled>← 上一步</button>
+      <button class="btn btn-primary" id="next-btn" onclick="nextStep()">下一步 →</button>
+    </div>
+  </div>
+
+  <footer>使用滑桿調整 n 和 r，觀察公式與答案的變化</footer>
+</div>
+
+<script>
+let r = 3, n = 3, step = 0, selIdx = 0;
+const STEPS = 4;
+
+function C(a, b) {
+  if (b < 0 || b > a) return 0;
+  if (b === 0 || b === a) return 1;
+  b = Math.min(b, a - b);
+  let res = 1;
+  for (let i = 0; i < b; i++) res = res * (a - i) / (i + 1);
+  return Math.round(res);
+}
+
+function allSeqs() {
+  const result = [];
+  function gen(pos, counts, rem) {
+    if (pos === n) { if (rem === 0) result.push([...counts]); return; }
+    for (let k = 0; k <= rem; k++) {
+      counts[pos] = k;
+      gen(pos + 1, counts, rem - k);
+    }
+  }
+  gen(0, [], r);
+  return result;
+}
+
+function seqToStr(counts) {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    s += '●'.repeat(counts[i]);
+    if (i < n - 1) s += '|';
+  }
+  return s;
+}
+
+function updateParams() {
+  r = +document.getElementById('r-slider').value;
+  n = +document.getElementById('n-slider').value;
+  document.getElementById('r-val').textContent = r;
+  document.getElementById('n-val').textContent = n;
+  selIdx = 0;
+  render();
+}
+
+function prevStep() { if (step > 0) { step--; render(); } }
+function nextStep() { if (step < STEPS - 1) { step++; render(); } }
+
+function selectSeq(i) { selIdx = i; render(); }
+
+function render() {
+  const seqs = allSeqs();
+  const total = C(n + r - 1, r);
+
+  document.getElementById('prev-btn').disabled = step === 0;
+  const nb = document.getElementById('next-btn');
+  nb.textContent = step === STEPS - 1 ? '完成 ✓' : '下一步 →';
+  nb.disabled = step === STEPS - 1;
+  document.getElementById('step-tag').textContent = `第 ${step + 1} 步，共 ${STEPS} 步`;
+
+  // dots
+  document.getElementById('dots').innerHTML =
+    Array.from({length: STEPS}, (_, i) =>
+      `<div class="dot ${i === step ? 'active' : ''}"></div>`).join('');
+
+  const titles = [
+    '問題設定：球放進盒子',
+    '關鍵轉化：引入隔板',
+    '對應關係：排列即分配',
+    '公式推導：組合計數'
+  ];
+
+  const descs = [
+    `把 <span class="hl">${r} 個相同的球</span> 放入 <span class="hl2">${n} 個不同的盒子</span>（盒子可以是空的），共有幾種方法？`,
+    `把問題轉化：用 <span class="hl2">${n - 1} 支隔板「|」</span> 分隔 ${n} 個盒子的區域。<br>將 <span class="hl">${r} 個球「●」</span> 和 <span class="hl2">${n - 1} 支隔板「|」</span> 混排，共 <strong>${r + n - 1} 個符號</strong>。`,
+    `每一種符號排列，<strong>唯一對應</strong>一種球的分配方式。<br>點擊下方任一排列，看它代表哪種分配：`,
+    `從 <span class="hl">${r + n - 1} 個位置</span>中，選 <span class="hl">${r} 個給球</span>，剩餘 ${n - 1} 個自動給隔板。`
+  ];
+
+  document.getElementById('step-title').textContent = titles[step];
+  document.getElementById('step-desc').innerHTML = descs[step];
+
+  let body = '';
+
+  if (step === 0) {
+    body = `
+      <div class="boxes-row">
+        ${Array.from({length: n}, (_, i) => `
+          <div class="box-group">
+            <div class="box-rect">
+              <span class="empty-label">空</span>
+            </div>
+            <div class="box-label">盒子 ${i + 1}</div>
+          </div>`).join('')}
+      </div>
+      <div class="info-box">
+        <strong>直覺想法：</strong>每個球可以選擇放進任意一個盒子，球與球之間沒有區別，盒子之間有區別。<br>
+        暴力枚舉很快就會出錯，我們需要更系統的方法 → 下一步。
+      </div>`;
+
+  } else if (step === 1) {
+    body = `
+      <div class="concept-row">
+        <div class="concept-group">
+          ${Array.from({length: r}, () => `<div class="tok ball">●</div>`).join('')}
+        </div>
+        <span class="tok-sep">+</span>
+        <div class="concept-group">
+          ${Array.from({length: n - 1}, () => `<div class="tok bar">|</div>`).join('')}
+        </div>
+        <span class="tok-sep">=</span>
+        <span style="font-size:1.4rem; font-weight:700">${r + n - 1} 個</span>
+      </div>
+      <div class="info-box">
+        <strong>對應關係：</strong><br>
+        • 隔板左邊的球 → 盒子 1 的球數<br>
+        ${Array.from({length: n - 2}, (_, i) => `• 第 ${i + 1} 和第 ${i + 2} 支隔板之間的球 → 盒子 ${i + 2} 的球數<br>`).join('')}
+        • 最右邊隔板右側的球 → 盒子 ${n} 的球數
+      </div>`;
+
+  } else if (step === 2) {
+    const seq = seqs[selIdx] || seqs[0];
+    const bars = [];
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < seq[i]; j++) bars.push({ t: 'ball', s: '●' });
+      if (i < n - 1) bars.push({ t: 'bar', s: '|' });
+    }
+    body = `
+      <div class="seq-row">
+        ${bars.map(b => `<div class="tok ${b.t}">${b.s}</div>`).join('')}
+      </div>
+      <div class="boxes-row">
+        ${seq.map((cnt, i) => `
+          <div class="box-group">
+            <div class="box-rect ${cnt > 0 ? 'filled' : ''}">
+              ${cnt > 0
+                ? Array.from({length: cnt}, () => `<div class="ball-dot"></div>`).join('')
+                : `<span class="empty-label">空</span>`}
+            </div>
+            <div class="box-label">盒子 ${i + 1}（${cnt} 球）</div>
+          </div>`).join('')}
+      </div>
+      <div style="font-size:0.82rem; color:var(--text-muted); margin-bottom:8px">
+        所有 ${seqs.length} 種排列（點擊切換）：
+      </div>
+      <div class="combo-grid">
+        ${seqs.map((s, i) => `
+          <div class="combo-item ${i === selIdx ? 'active' : ''}" onclick="selectSeq(${i})">${seqToStr(s)}</div>`
+        ).join('')}
+      </div>`;
+
+  } else if (step === 3) {
+    body = `
+      <div class="formula-box">
+        <div class="formula-caption">重複組合公式 H(n, r)</div>
+        <div class="formula-main">
+          C(<span class="hn">${n}</span> + <span class="hr">${r}</span> − 1,&nbsp;<span class="hr">${r}</span>)
+          &nbsp;=&nbsp; C(${n + r - 1}, ${r})
+          &nbsp;=&nbsp; <span class="result">${total}</span>
+        </div>
+        <div class="formula-sub">
+          把 ${r} 個相同球放入 ${n} 個不同盒子，共有 <strong>${total}</strong> 種方法
+        </div>
+      </div>
+      <div class="badges">
+        <span class="badge ball">n = ${n}（盒子數）</span>
+        <span class="badge ball">r = ${r}（球數）</span>
+        <span class="badge bar">n + r − 1 = ${n + r - 1} 個位置</span>
+        <span class="badge bar">n − 1 = ${n - 1} 支隔板</span>
+      </div>
+      <div class="info-box" style="margin-top:12px">
+        <strong>為什麼選 r 個給球？</strong><br>
+        ${r + n - 1} 個位置中，選哪 ${r} 個放球已確定，剩下 ${n - 1} 個位置自動放隔板。
+        選球的位置 = 選隔板的位置，兩者等價，所以只需要計算一個。
+      </div>`;
+  }
+
+  document.getElementById('step-body').innerHTML = body;
+}
+
+render();
+</script>
+</body>
+</html>
